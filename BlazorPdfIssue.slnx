@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BlazorPdfIssue.Client/BlazorPdfIssue.Client.csproj" />
+  <Project Path="BlazorPdfIssue/BlazorPdfIssue.csproj" />
+</Solution>

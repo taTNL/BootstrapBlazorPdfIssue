@@ -1,0 +1,72 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@using BootstrapBlazor.Components
+@using QuestPDF.Fluent
+@using QuestPDF.Helpers
+@using QuestPDF.Infrastructure
+
+<button class="btn btn-primary" @onclick="Generate">Generate Report</button>
+
+@if (pdfData != null)
+{
+    <div class="pdfContainer">
+    <PdfReader EnableThumbnails="true" FitMode=" PdfReaderFitMode.PageHeight"
+               ShowTwoPagesOneView="false" ShowDownload="false"
+               ShowToolbar="true" ShowPrint="false" ShowFileName="false"
+               ViewHeight="550px" OnGetStreamAsync="@GetStreamAsync" />
+    </div>
+}
+
+@code {
+
+    byte[] pdfData;
+
+    void Generate()
+    {
+        pdfData = Document.Create(container =>
+        {
+            container.Page(page =>
+            {
+                page.Size(PageSizes.A2);
+                page.Margin(20);
+
+                page.Content().Table(table =>
+                {
+                    table.ColumnsDefinition(columns =>
+                    {
+                        for (int i = 0; i < 8; i++)
+                            columns.RelativeColumn();
+                    });
+
+                    table.Header(header =>
+                    {
+                        for (int i = 0; i < 8; i++)
+                            header.Cell().Text($"Header {i}").FontSize(6).Bold();
+                    });
+
+                    for (int r = 0; r < 120; r++)
+                    {
+                        for (int c = 0; c < 8; c++)
+                            table.Cell().Text($"Row {r} Col {c} Detail").FontSize(5);
+                    }
+                });
+            });
+        }).GeneratePdf();
+
+        StateHasChanged();
+    }
+
+    private async Task<Stream> GetStreamAsync()
+    {
+        //convert pdf file to byte array
+        if(pdfData != null)
+        {
+            var stream = new MemoryStream(pdfData);
+            return await Task.FromResult(stream);
+        }
+        else
+        {
+            return await Task.FromResult(Stream.Null);
+        }
+    }
+}
